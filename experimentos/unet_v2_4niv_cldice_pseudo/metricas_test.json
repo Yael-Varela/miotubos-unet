@@ -1,0 +1,63 @@
+{
+  "experimento": "unet_v2_4niv_cldice_pseudo",
+  "particion_evaluada": "test",
+  "total_imagenes": 76,
+  "mejor_epoca": 45,
+  "umbral_validacion": 0.9,
+  "usar_filtro_otsu": true,
+  "usar_histeresis": true,
+  "filtrar_por_forma": true,
+  "modo_hibrido": false,
+  "elongacion_minima": 1.9,
+  "regiones_ruido_descartadas_total": 171,
+  "conteo_promedio_unet": 11.71,
+  "conteo_promedio_baseline": 17.54,
+  "tiempo_inferencia_segundos": {
+    "unet": 10.767,
+    "baseline": 1.217
+  },
+  "unet_resolucion_original": {
+    "micro": {
+      "iou": 0.15845981483335295,
+      "dice": 0.2735698084722045,
+      "precision": 0.1694215552214771,
+      "recall": 0.7100701360836977
+    },
+    "macro": {
+      "iou": 0.1333210509511704,
+      "dice": 0.22301855500442422,
+      "precision": 0.14628405041339287,
+      "recall": 0.8010259142035181
+    },
+    "macro_con_miotubos": {
+      "iou": 0.1661049159391631,
+      "dice": 0.27785918328420073,
+      "precision": 0.18225553821996485,
+      "recall": 0.7520978603191372
+    },
+    "imagenes_sin_anotaciones": 15,
+    "imagenes_vacias_con_falsos_positivos": 15
+  },
+  "linea_base_resolucion_original": {
+    "micro": {
+      "iou": 0.08168202068777085,
+      "dice": 0.1510277865871055,
+      "precision": 0.10053834721292025,
+      "recall": 0.3033849229161724
+    },
+    "macro": {
+      "iou": 0.06945619595355841,
+      "dice": 0.1243119687819028,
+      "precision": 0.08960572000331288,
+      "recall": 0.49091048550001387
+    },
+    "macro_con_miotubos": {
+      "iou": 0.08653558840115472,
+      "dice": 0.15488048569548546,
+      "precision": 0.11163991344675045,
+      "recall": 0.3657245393114927
+    },
+    "imagenes_sin_anotaciones": 15,
+    "imagenes_vacias_con_falsos_positivos": 15
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "version": "7.11.1",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          878.53,
+          1746.34
+        ],
+        [
+          988.67,
+          1746.34
+        ],
+        [
+          988.67,
+          1762.07
+        ],
+        [
+          878.53,
+          1762.07
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          1540.92,
+          1688.04
+        ],
+        [
+          1811.9,
+          1822.5
+        ],
+        [
+          1782.73,
+          1881.28
+        ],
+        [
+          1511.75,
+          1746.83
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          776.25,
+          1840.74
+        ],
+        [
+          820.83,
+          1840.74
+        ],
+        [
+          820.83,
+          1943.0
+        ],
+        [
+          776.25,
+          1943.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          1078.35,
+          1779.06
+        ],
+        [
+          1172.92,
+          1880.9
+        ],
+        [
+          1140.53,
+          1910.97
+        ],
+        [
+          1045.95,
+          1809.13
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          1273.2,
+          1831.71
+        ],
+        [
+          1346.29,
+          1752.86
+        ],
+        [
+          1373.91,
+          1778.46
+        ],
+        [
+          1300.82,
+          1857.31
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "6bfa4a27-2ab5ac69-bc0f-4173-a326-cc1fecc40538_A2_02_06_Best.png",
+  "imageData": null,
+  "imageHeight": 1944,
+  "imageWidth": 2592
+}

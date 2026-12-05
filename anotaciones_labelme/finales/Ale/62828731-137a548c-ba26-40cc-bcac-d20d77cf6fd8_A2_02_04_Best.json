@@ -1,0 +1,82 @@
+{
+  "version": "5.5.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          1628.16,
+          543.54
+        ],
+        [
+          2021.66,
+          665.54
+        ],
+        [
+          2003.1,
+          725.39
+        ],
+        [
+          1609.6,
+          603.39
+        ]
+      ],
+      "group_id": null,
+      "shape_type": "polygon",
+      "flags": {}
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          2193.81,
+          833.73
+        ],
+        [
+          2260.43,
+          1140.4
+        ],
+        [
+          2194.92,
+          1154.62
+        ],
+        [
+          2128.3,
+          847.96
+        ]
+      ],
+      "group_id": null,
+      "shape_type": "polygon",
+      "flags": {}
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          2096.75,
+          6.53
+        ],
+        [
+          2212.15,
+          6.53
+        ],
+        [
+          2212.15,
+          542.08
+        ],
+        [
+          2096.75,
+          542.08
+        ]
+      ],
+      "group_id": null,
+      "shape_type": "polygon",
+      "flags": {}
+    }
+  ],
+  "imagePath": "62828731-137a548c-ba26-40cc-bcac-d20d77cf6fd8_A2_02_04_Best.png",
+  "imageData": null,
+  "imageHeight": 1944,
+  "imageWidth": 2592
+}

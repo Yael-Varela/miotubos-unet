@@ -1,0 +1,128 @@
+{
+  "version": "7.11.1",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          2160.48,
+          215.08
+        ],
+        [
+          2303.36,
+          194.67
+        ],
+        [
+          2337.26,
+          431.91
+        ],
+        [
+          2194.38,
+          452.32
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo_propuesto_unet",
+      "points": [
+        [
+          2027.0,
+          185.0
+        ],
+        [
+          1990.0,
+          190.0
+        ],
+        [
+          1962.0,
+          238.0
+        ],
+        [
+          1955.0,
+          341.0
+        ],
+        [
+          1970.0,
+          367.0
+        ],
+        [
+          1984.0,
+          364.0
+        ],
+        [
+          1997.0,
+          341.0
+        ],
+        [
+          2022.0,
+          253.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo_propuesto_unet",
+      "points": [
+        [
+          1577.0,
+          180.0
+        ],
+        [
+          1510.7699319172673,
+          346.14122932700093
+        ],
+        [
+          1539.0,
+          427.0
+        ],
+        [
+          1686.0,
+          830.0
+        ],
+        [
+          1798.6059231465947,
+          880.4829156091367
+        ],
+        [
+          1898.0,
+          773.0
+        ],
+        [
+          1784.0,
+          816.0
+        ],
+        [
+          1728.0,
+          772.0
+        ],
+        [
+          1559.0,
+          348.0
+        ],
+        [
+          1609.0,
+          222.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "a7ef3fdf-35f892c1-da41-4a26-afbf-cb846cdf7436_A2_02_04_Best.png",
+  "imageData": null,
+  "imageHeight": 1944,
+  "imageWidth": 2592
+}

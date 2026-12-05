@@ -1,8 +1,24 @@
+# Entornos y caché de Python
 .venv/
 __pycache__/
+*.pyc
 tmp/
-outputs/cache/
 .DS_Store
-subset_10GB/
+*:Zone.Identifier
+
+# Documentos, reportes y markdowns auxiliares (se quedan solo en local)
+docs/
+experimentos/*.md
+
+# Datasets y archivos comprimidos pesados (nunca subir a Git)
+*.zip
 vt/
-MyotubesAug_2026.pdf
+subset_10GB*/
+
+# Carpetas masivas y pesos pesados (en el repo se incluyen solo 5 muestras por carpeta)
+experimentos/*/cache/
+experimentos/*/comparaciones*/
+experimentos/*/predicciones*/
+experimentos/*/modelo_unet.pt
+experimentos/pseudo_etiquetas_train_hibrido/
+anotaciones_labelme/revision_migue_y_ale/

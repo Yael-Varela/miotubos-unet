@@ -1,0 +1,286 @@
+{
+  "version": "7.11.1",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          1987.54,
+          619.17
+        ],
+        [
+          2133.0,
+          455.26
+        ],
+        [
+          2167.5,
+          485.86
+        ],
+        [
+          2022.03,
+          649.77
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          907.0,
+          825.03
+        ],
+        [
+          936.53,
+          842.06
+        ],
+        [
+          826.1,
+          1033.46
+        ],
+        [
+          796.57,
+          1016.42
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          845.62,
+          238.71
+        ],
+        [
+          898.52,
+          226.31
+        ],
+        [
+          937.66,
+          393.22
+        ],
+        [
+          884.76,
+          405.62
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          1830.3,
+          869.89
+        ],
+        [
+          1864.96,
+          861.07
+        ],
+        [
+          1892.8,
+          970.33
+        ],
+        [
+          1858.15,
+          979.16
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          1738.61,
+          550.91
+        ],
+        [
+          1819.94,
+          489.4
+        ],
+        [
+          1848.45,
+          527.09
+        ],
+        [
+          1767.11,
+          588.59
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          1430.58,
+          746.23
+        ],
+        [
+          1477.33,
+          781.6
+        ],
+        [
+          1432.14,
+          841.31
+        ],
+        [
+          1385.39,
+          805.94
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          777.86,
+          1086.64
+        ],
+        [
+          805.32,
+          1101.92
+        ],
+        [
+          744.04,
+          1212.01
+        ],
+        [
+          716.58,
+          1196.73
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo_propuesto_unet",
+      "points": [
+        [
+          504.0820036177736,
+          3.6902038644165893
+        ],
+        [
+          495.22551157994815,
+          8.118449883329317
+        ],
+        [
+          434.7061493214742,
+          71.58997615441177
+        ],
+        [
+          453.89521540342923,
+          84.87471421114986
+        ],
+        [
+          539.5079717690754,
+          12.546695902242046
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo_propuesto_unet",
+      "points": [
+        [
+          1723.3257408250784,
+          592.6469243798095
+        ],
+        [
+          1723.3257408250784,
+          607.4077444428519
+        ],
+        [
+          1732.1822328629037,
+          722.5421409345829
+        ],
+        [
+          1797.1298411402904,
+          831.7722094010969
+        ],
+        [
+          1825.175399260071,
+          803.7266512813163
+        ],
+        [
+          1751.3712989448588,
+          700.4009108400193
+        ],
+        [
+          1755.7995449637715,
+          602.9794984239392
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "miotubo_propuesto_unet",
+      "points": [
+        [
+          1949.1662877896267,
+          672.3553527202386
+        ],
+        [
+          1863.5535314239812,
+          802.250569275012
+        ],
+        [
+          1896.0273355626744,
+          839.152619432618
+        ],
+        [
+          1965.403189858974,
+          728.4464689597999
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "206b4a49-4bbba11f-35de-40fd-b133-6da58bccb122_A2_03_03_Best.png",
+  "imageData": null,
+  "imageHeight": 1944,
+  "imageWidth": 2592
+}

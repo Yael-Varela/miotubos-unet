@@ -1,0 +1,36 @@
+{
+  "version": "7.11.1",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "miotubo",
+      "points": [
+        [
+          2060.68,
+          1595.3
+        ],
+        [
+          2406.96,
+          1642.65
+        ],
+        [
+          2401.26,
+          1684.35
+        ],
+        [
+          2054.98,
+          1637.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "62c6de70-eebfb204-b362-4bb2-8684-6dc0c6a18f99_A2_03_06_Best.png",
+  "imageData": null,
+  "imageHeight": 1944,
+  "imageWidth": 2592
+}

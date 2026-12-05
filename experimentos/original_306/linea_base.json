@@ -1,0 +1,35 @@
+{
+  "configuracion": {
+    "diferencia_fondo": 14,
+    "sigma_fondo": 9.0,
+    "area_minima": 45,
+    "relacion_aspecto_minima": 2.2
+  },
+  "metricas_validacion": {
+    "micro": {
+      "iou": 0.0881069425670145,
+      "dice": 0.16194537341919066,
+      "precision": 0.11382457709308333,
+      "recall": 0.2805525561306177
+    },
+    "macro": {
+      "iou": 0.08063529481191424,
+      "dice": 0.1431606642352904,
+      "precision": 0.11228428096296031,
+      "recall": 0.3510520580690901
+    },
+    "macro_con_miotubos": {
+      "iou": 0.08735490271290709,
+      "dice": 0.15509071958823129,
+      "precision": 0.1216413043765403,
+      "recall": 0.29697306290818093
+    },
+    "imagenes_sin_anotaciones": 4,
+    "imagenes_vacias_con_falsos_positivos": 4
+  },
+  "ancho_trabajo": 512,
+  "alto_trabajo": 384,
+  "usar_filtro_otsu": true,
+  "criterio_seleccion": "Máximo Dice macro en imágenes de validación con miotubos anotados",
+  "candidatos_evaluados": 24
+}

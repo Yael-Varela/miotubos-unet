@@ -1,0 +1,23 @@
+{
+  "semilla": 42,
+  "dispositivo": "cuda",
+  "nombre_gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "ancho_trabajo": 1024,
+  "alto_trabajo": 768,
+  "usar_filtro_otsu": true,
+  "usar_aumentos": true,
+  "canales_base": 16,
+  "parametros_totales": 487713,
+  "tamano_lote": 4,
+  "epocas_maximas": 45,
+  "paciencia": 10,
+  "tasa_aprendizaje_inicial": 0.001,
+  "peso_positivo_bce": 4.5,
+  "funcion_perdida": "0.5 * BCE ponderada + 0.5 * Dice suave por imagen",
+  "aumentos_descripcion": "Volteos H/V, rotación +-20°, zoom 0.88-1.15, brillo/contraste/gamma, ruido y desenfoque suave",
+  "version_pytorch": "2.15.0+cu132",
+  "estrategia_particion": "pozo",
+  "fuente_mascaras": "labels",
+  "carpeta_labelme": null,
+  "imagenes_con_labelme": 0
+}

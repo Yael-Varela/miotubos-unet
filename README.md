@@ -1,111 +1,120 @@
-# Segmentación inicial de miotubos
+# Detección y Conteo Aproximado de Miotubos (Filtro Otsu + U-Net 2D)
 
-Implementación local de segmentación **semántica binaria**: miotubo frente a fondo. Incluye una línea base clásica y una U-Net pequeña escrita directamente en PyTorch, sin pesos preentrenados ni plataformas de entrenamiento automatizado. Las imágenes y las etiquetas originales se leen sin modificarlas.
+Pipeline modular, reproducible y fácil de ejecutar en PyTorch + OpenCV para **detectar miotubos en imágenes de microscopía**, eliminar automáticamente el **borde oscuro del pozo** mediante umbralización de **Otsu acotado + dilatación**, estimar un **conteo aproximado de miotubos** por foto (mediante esqueletización y separación de uniones en "Y") y generar **comparaciones visuales ordenadas** junto con un visor interactivo (`reporte_visual.html`).
 
-## Resultado de la ejecución incluida
+---
 
-Entrenamiento local en Apple M1, 8 GB de RAM, GPU Metal/MPS. U-Net tiene **275,161 parámetros**. Se ejecutaron 32 épocas en aproximadamente 10.3 minutos de entrenamiento y validación, con parada temprana; se guardó la época 22, con umbral 0.5. El checkpoint ocupa aproximadamente 1.1 MB.
+## Estructura del repositorio
 
-Resultados en **46 imágenes de prueba**, después de devolver las predicciones a **2592×1944**. Métricas micro, calculadas acumulando píxeles de todo el conjunto:
+```text
+miotubos-unet/
+├── ejecutar.py                 # Punto de entrada único con subcomandos claros en español
+├── requirements.txt            # Dependencias del entorno (PyTorch, OpenCV, NumPy, Pillow, Matplotlib)
+├── miotubos/                   # Paquete modular con nombres descriptivos
+│   ├── configuracion.py        # Constantes y parámetros por defecto
+│   ├── utilidades.py           # Lectura de imágenes/EXIF, semillas y JSON/CSV
+│   ├── preprocesamiento.py     # Filtro Otsu + dilatación (borde de pozo) y canal de contraste local
+│   ├── datos.py                # Auditoría, particiones por pozo/placa sin fuga, YOLO, LabelMe y pseudo-máscaras
+│   ├── aumentos.py             # Data Augmentation coherente (imagen + máscara con INTER_NEAREST)
+│   ├── linea_base.py           # Línea base clásica (sin deep learning), ajustada solo en validación
+│   ├── modelo_unet.py          # U-Net 2D (3 o 4 niveles, 1 o 2 canales), pérdida BCE + Dice + clDice + ignore-mask
+│   ├── conteo.py               # Histéresis, filtro de forma, modo híbrido y conteo por esqueleto (Rutovitz + poda)
+│   ├── metricas.py             # IoU, Dice/F1, Precisión, Recall y búsqueda de umbral solo en validación
+│   ├── visualizacion.py        # Carpetas ordenadas (01_..07_), paneles comparativos, curvas y HTML interactivo
+│   ├── labelme_ayuda.py        # Exportación de pre-anotaciones a formato LabelMe (.json)
+│   └── registro.py             # Registro histórico automático de experimentos (.md y .csv)
+├── pruebas/
+│   └── test_pipeline.py        # 13 pruebas unitarias automatizadas
+├── anotaciones_labelme/
+│   └── finales/                # 50 archivos .json revisados en LabelMe (Migue: 25, Ale: 25)
+└── experimentos/
+    ├── registro_experimentos.csv       # Tabla histórica comparativa de todas las etapas
+    └── <experimento>/muestras*/        # 5 ejemplos visuales representativos por etapa
+```
 
-| Método | Dice | IoU | Precisión | Sensibilidad |
-|---|---:|---:|---:|---:|
-| Línea base clásica | 0.1910 | 0.1056 | 0.1207 | 0.4566 |
-| U-Net pequeña | **0.3902** | **0.2424** | **0.2611** | **0.7720** |
+> Las imágenes originales (`vt/`, `subset_10GB*/`), documentos (`docs/`), archivos `.zip`, pesos `.pt` y paneles masivos quedan excluidos en `.gitignore` para mantener el repositorio ligero.
 
-Dice macro en imágenes con primer plano real: **0.3746** para U-Net y **0.2039** para la línea base. Dice macro incluyendo todas las imágenes: 0.3502 y 0.1906, respectivamente. Ambos métodos producen algún falso positivo en las tres imágenes de prueba con máscara vacía. En validación, el Dice macro no vacío fue 0.2322 para el checkpoint y 0.1101 para la línea base; la diferencia con prueba refleja que los grupos tienen dificultades distintas, no una selección posterior sobre prueba.
+---
 
-La mejora de la red es clara frente a la referencia, pero la precisión sigue siendo baja. En los ejemplos se ven predicciones sobre estructuras alargadas más extensas que los tramos anotados, fragmentación y omisiones; la línea base también responde a bordes del campo de visión y artefactos. No se ajustaron modelos ni umbrales después de ver prueba. Los resultados deben interpretarse junto con las limitaciones de etiquetas y procedencia descritas más abajo.
+## Progresión de resultados (76 fotos de prueba, `2592×1944`, cero fuga de datos)
 
-Se verificó además la inferencia de U-Net en las primeras **32 imágenes de `subset_10GB` por orden de nombre**: 4.16 segundos en total, aproximadamente 0.130 s/imagen, incluyendo lectura, normalización, predicción, restauración de tamaño y guardado. Las máscaras y el registro están en `outputs/subset_smoke32/`. Es una comprobación pequeña de funcionamiento y tiempo, sin etiquetas y sin medir calidad ni representar el rendimiento de las 3,113 imágenes completas.
+Partición estricta por placa/pozo usando metadatos **EXIF** (Opción B): `178` entrenamiento (`Plate 1: A2, A3, B1, B3`), `52` validación (`Plate 1: A1`) y `76` prueba (`Plate 1: B2` + `Plate 2` completa).
 
-## Uso
+| Experimento | Resolución | Cambios clave | LabelMe | Dice | IoU | Precisión | Recall | Conteo prom. |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| *Línea base clásica* | `1024×768` | Reglas clásicas + filtro Otsu | — | `0.1510` | `0.0817` | `0.1005` | `0.3034` | `~11.8` |
+| `original_306_base` | `512×384` | U-Net 3 niv., filtro Otsu + aumentos | 0 | `0.2027` | `0.1128` | `0.1302` | `0.4567` | `~10.1` |
+| `original_306_con_filtro` | `512×384` | + Histéresis 65% + filtro de forma | 0 | `0.1987` | `0.1103` | `0.1156` | `0.7082` | `~5.9` |
+| `alta_res_1024_filtro` | `1024×768` | Alta resolución + `pos_weight<=4.5` + histéresis 75% | 0 | `0.3795` | `0.2342` | `0.3153` | `0.4764` | `~11.2` |
+| **`con_labelme_1024`** | `1024×768` | + 50 fotos revisadas en LabelMe *(fiel a tramos)* | 50 | **`0.3954`** | **`0.2464`** | **`0.3411`** | `0.4705` | `~8.2` |
+| `con_labelme_1024_hibrido` | `1024×768` | Semillas U-Net + reconstrucción sobre línea base | 50 | `0.2595` | `0.1491` | `0.1653` | `0.6042` | `~4.4` |
+| **`unet_v2_4niv_cldice_pseudo`** | `1024×768` | **U-Net 4 niv. + 2º canal contraste + clDice + ignore-mask + pseudo-máscaras solo en `train` + esqueleto podado** | 50 | `0.2736` | `0.1585` | `0.1694` | **`0.7101`** | **`~11.7`** |
 
-Desde este directorio:
+> **Nota de interpretación:** las anotaciones originales son parciales (rectángulos cortos sobre algunos tramos). Por ello `con_labelme_1024` maximiza el Dice numérico (`0.3954`) al imitar tramos cortos, mientras `unet_v2_4niv_cldice_pseudo` alcanza el mayor **Recall (`0.7101`, 2.3× la línea base)** y generaliza casi igual entre `Plate 1` (`0.7555`) y `Plate 2` (`0.7490`) trazando las uniones continuas alrededor de los lagos.
+
+---
+
+## Instalación rápida
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-
-# Auditoría y particiones fijas; ejecutar antes de entrenar.
-.venv/bin/python myotubes.py prepare
-.venv/bin/python -m unittest -v test_myotubes.py
-
-# Ajuste sólo con validación y entrenamiento desde cero.
-.venv/bin/python myotubes.py classical
-.venv/bin/python myotubes.py train
-
-# Evaluación final, con ambos modelos ya seleccionados.
-.venv/bin/python myotubes.py evaluate
+unzip -q vt.zip 'vt/*' -d .
 ```
 
-El entorno `.venv` ya está preparado. `requirements.txt` contiene las dependencias de ejecución; `requirements-lock.txt` registra el entorno completo utilizado, incluidas las herramientas de lectura del PDF que no hacen falta para entrenar. Se recomienda Python 3.13 para reproducir ese entorno.
+---
 
-Predicción con el checkpoint entrenado:
+## Comandos principales
 
+### 1. Entrenar y evaluar el experimento base (`1024×768`)
 ```bash
-.venv/bin/python myotubes.py predict \
-  --input subset_10GB \
-  --destination outputs/subset_predictions \
-  --limit 32
+.venv/bin/python ejecutar.py todo \
+  --experimento alta_res_1024_filtro \
+  --ancho 1024 --alto 768 --lote 4 --tope-peso-positivo 4.5
 ```
 
-Quitar `--limit 32` procesa toda la carpeta. Para usar la línea base, añadir `--method classical`. Se aceptan también imágenes individuales. Las máscaras de salida tienen las dimensiones originales y valores **0/255**; las máscaras suministradas para entrenamiento usan 0/1. La inferencia registra tiempo y fracción predicha de primer plano en `inference.json`. Sin etiquetas en `subset_10GB`, esos números no representan exactitud. Se rechaza sobrescribir máscaras existentes.
-
-Las opciones globales van antes del subcomando, por ejemplo:
-
+### 2. Entrenar incorporando las 50 anotaciones de LabelMe
 ```bash
-.venv/bin/python myotubes.py --data /ruta/vt --out /ruta/experimento train --device cpu
+.venv/bin/python ejecutar.py todo \
+  --experimento con_labelme_1024 \
+  --carpeta-labelme anotaciones_labelme/finales \
+  --ancho 1024 --alto 768 --lote 4 --tope-peso-positivo 4.5
 ```
 
-Usar otra carpeta `--out` para un experimento nuevo conserva los resultados anteriores. `train` inicia desde cero; no reanuda entrenamientos. `--device auto` selecciona CUDA, Metal/MPS o CPU, en ese orden.
+### 3. Entrenar U-Net v2 (4 niveles + 2º canal contraste + clDice + pseudo-máscaras en `train`)
+```bash
+# Paso A: generar pseudo-máscaras continuas exclusivamente en train (val/test intocados)
+.venv/bin/python ejecutar.py generar-pseudo-etiquetas \
+  --experimento con_labelme_1024 \
+  --destino experimentos/pseudo_etiquetas_train_hibrido
 
-## Decisiones del primer modelo
+# Paso B: entrenar y evaluar U-Net v2 con conteo por esqueleto podado
+.venv/bin/python ejecutar.py todo \
+  --experimento unet_v2_4niv_cldice_pseudo \
+  --carpeta-labelme anotaciones_labelme/finales \
+  --carpeta-pseudo-mascaras experimentos/pseudo_etiquetas_train_hibrido \
+  --ancho 1024 --alto 768 --lote 4 --profundidad 4 \
+  --usar-canal-contraste --peso-cldice 0.20 --usar-ignore-mask --tope-peso-positivo 3.5
+```
 
-- Entrada gris, normalizada por sus propios percentiles 1 y 99, recortada a [0,1]. No se calculan estadísticas a partir de validación o prueba. Imágenes constantes se convierten en cero.
-- Reducción a **512×384** conservando la relación 4:3 de los datos etiquetados. Interpolación de área para imagen y vecino más cercano para máscara. La entrada normalizada se almacena con precisión de 8 bits en caché para reducir memoria y lectura repetida.
-- La línea base detecta regiones oscuras respecto a su entorno: suavizado 3×3, diferencia respecto a un fondo gaussiano con sigma 9, umbral, cierre 3×3 y filtrado de componentes por área y elongación. Se comparan 12 configuraciones exclusivamente en validación; `classical.json` guarda la seleccionada. Las escalas y áreas se refieren a la resolución reducida.
-- U-Net con tres reducciones, canales 12/24/48/96, dos convoluciones por bloque, GroupNorm y ReLU. Decodificación bilineal con conexiones de salto y un logit por píxel. GroupNorm permite lotes pequeños sin depender de estadísticas del lote.
-- Pérdida: 0.5 BCE ponderada + 0.5 Dice suave por imagen. El peso positivo es la raíz de la razón fondo/primer plano de **entrenamiento**, limitado a 10. El suavizado Dice de 1 también contempla máscaras vacías.
-- Adam, tasa inicial 0.001, lote 4, máximo 40 épocas y parada tras 10 épocas sin mejora. Reducción de tasa a la mitad tras 4 épocas sin mejora. Aumentos de entrenamiento: volteos horizontales/verticales conjuntos y variaciones leves de ganancia y brillo sólo en imagen.
-- Se seleccionan checkpoint y umbral por **Dice macro en las imágenes de validación con máscara no vacía**, usando umbrales de 0.1 a 0.9. Cada imagen positiva tiene el mismo peso; así las tres máscaras de área excepcionalmente grande no dominan la selección. Esta elección evita favorecer la predicción de puro fondo por acertar imágenes vacías. Los negativos se conservan en entrenamiento y evaluación, y sus falsos positivos se reportan aparte. Prueba se consulta al terminar y no decide hiperparámetros.
-- Predicción en resolución de trabajo; la máscara binaria se devuelve a resolución original mediante vecino más cercano. No separa instancias ni estima longitudes biológicas.
+### 4. Predecir y contar miotubos en imágenes nuevas (ej. `subset_10GB`)
+```bash
+.venv/bin/python ejecutar.py predecir \
+  --experimento unet_v2_4niv_cldice_pseudo \
+  --entrada ruta/a/tus_imagenes \
+  --incluir-baseline
+```
 
-## Datos y particiones
+### 5. Pruebas automatizadas (13 pruebas)
+```bash
+.venv/bin/python -m unittest -v pruebas/test_pipeline.py
+```
 
-Hay 306 pares imagen–máscara, todos de 2592×1944. Se conservan los negativos: 34 máscaras vacías. El primer plano ocupa en promedio 1.76% de la imagen, por lo que la exactitud global sería poco informativa.
+---
 
-Se usa semilla 42 y se guardan 214 imágenes para entrenamiento, 46 para validación y 46 para prueba. Se agrupa por UUID de origen presente después del prefijo de exportación. Todas las imágenes `cellN` se agrupan juntas porque no conocemos su procedencia biológica; también se unen grupos que comparten imágenes exactamente iguales después de decodificarlas (12 duplicados). La asignación busca aproximar 70/15/15 usando sólo tamaños de grupos, sin mirar etiquetas ni resultados. Los grupos y hashes quedan en `outputs/manifest.csv`.
+## Carpetas de comparación generadas
 
-**Límite de esta partición:** no hay metadatos de placa, día ni muestra que permitan demostrar independencia biológica. Agrupar por nombre y duplicados reduce la fuga de datos detectable, pero no la descarta por completo.
-
-### Calidad de las anotaciones suministradas
-
-No se corrigieron ni excluyeron imágenes. La auditoría deja constancia de:
-
-- Los polígonos originales tienen todos cuatro vértices. En la muestra visual varios son rectángulos rotados sobre tramos del miotubo, sin seguir todo su contorno. El objetivo aprendido es una aproximación a esas etiquetas.
-- Tres máscaras abarcan más del 20% de la imagen; algunas son grandes rectángulos que incluyen fondo. Sus nombres están en `outputs/audit.json`.
-- Hay 12 archivos de etiquetas con sufijo `(1)` que no tienen imagen homónima. No pueden constituir pares de entrenamiento y se registran como huérfanos; no se borran ni se asignan a otra imagen.
-- Once grupos de imágenes exactamente iguales tienen máscaras distintas entre sus copias. Se conservan tal como se entregaron y permanecen en una misma partición; esto evita que una copia se vea en entrenamiento y otra en prueba, aunque no elimina la inconsistencia de supervisión.
-- En 28 imágenes el número de instancias COCO difiere del de las etiquetas originales. Reconstruir todos los polígonos originales difiere de la máscara suministrada hasta en 2.96% de los píxeles de una imagen. Hay coordenadas negativas muy pequeñas cerca del borde en varias etiquetas afectadas, aunque no se dispone del convertidor para confirmar su causa.
-- Las máscaras suministradas y los polígonos **COCO** sí concuerdan salvo diferencias pequeñas de rasterización (máximo 0.033% de los píxeles). Se usa `masks_png` como fuente de verdad, tal como recomienda el proyecto; no se regeneran máscaras silenciosamente.
-
-Estas limitaciones afectan tanto a la línea base como a U-Net. Las métricas miden concordancia con las máscaras disponibles; no certifican una segmentación biológica completa.
-
-## Archivos producidos
-
-| Archivo en `outputs/` | Contenido |
-|---|---|
-| `unet.pt` | Pesos, configuración, época y umbral del mejor modelo |
-| `classical.json` | Parámetros y validación de la línea base |
-| `train.txt`, `val.txt`, `test.txt` | Particiones fijas por nombre |
-| `manifest.csv`, `audit.json` | Procedencia inferida, hashes y auditoría |
-| `training_config.json`, `history.json` | Configuración y evolución del entrenamiento |
-| `test_metrics.json`, `test_per_image.csv` | Métricas finales agregadas y por imagen |
-| `examples.jpg` | Primeros seis ejemplos de prueba por orden de nombre |
-
-`evaluate` informa IoU, Dice, precisión y sensibilidad, tanto agregadas por píxel (**micro**) como promediadas por imagen (**macro**), en resolución de trabajo y original. También incluye **macro_nonempty**, que promedia únicamente imágenes con primer plano real, y cuenta los negativos con falsos positivos. Una predicción vacía sobre una máscara vacía tiene Dice/IoU 1; sobre una máscara no vacía tiene 0. La precisión se define como 0 cuando no hay predicciones positivas pero sí primer plano real, y como 1 si ambos están vacíos. La sensibilidad de una máscara real vacía se define como 1. Se documentan estas convenciones para interpretar promedios macro.
-
-Los tiempos de `evaluate` excluyen lectura, preprocesamiento y guardado; los tiempos del comando `predict` incluyen esas operaciones. Las mediciones son locales y pueden variar con carga del equipo. Los originales y overlays de `verification/` nunca se usan como entrada de entrenamiento.
-
-Las seis pruebas automatizadas comprueban aislamiento de grupos/duplicados, correspondencia de máscaras con COCO, métricas con casos vacíos, selección de umbral sin favorecer predicciones vacías, dimensiones de salida de la red y normalización de imágenes constantes. La semilla permite repetir la partición y controlar aleatoriedad; las operaciones MPS pueden introducir pequeñas diferencias numéricas entre entrenamientos.
+Cada ejecución de `evaluar` o `predecir` produce subcarpetas sincronizadas por prefijo numérico (`001_`, `002_`, ...) y un visor autocontenido:
+- **`reporte_visual.html`** — Visor en navegador con búsqueda, ordenamiento (conteo, Dice, borde de pozo) y filtros.
+- **`resumen_conteos.csv`** — Tabla por imagen con conteo aproximado (ramas de esqueleto y regiones conectadas), borde Otsu y métricas.
+- **`01_original/`**, **`02_filtrada_otsu/`**, **`03_borde_pozo_otsu/`**, **`04_resaltado_baseline/`**, **`05_resaltado_unet/`**, **`06_panel_comparativo/`** y **`07_detalle_filtro_otsu/`**.
