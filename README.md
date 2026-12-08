@@ -8,31 +8,39 @@ Pipeline modular, reproducible y fácil de ejecutar en PyTorch + OpenCV para **d
 
 ```text
 miotubos-unet/
-├── ejecutar.py                 # Punto de entrada único con subcomandos claros en español
-├── requirements.txt            # Dependencias del entorno (PyTorch, OpenCV, NumPy, Pillow, Matplotlib)
-├── miotubos/                   # Paquete modular con nombres descriptivos
-│   ├── configuracion.py        # Constantes y parámetros por defecto
-│   ├── utilidades.py           # Lectura de imágenes/EXIF, semillas y JSON/CSV
-│   ├── preprocesamiento.py     # Filtro Otsu + dilatación (borde de pozo) y canal de contraste local
-│   ├── datos.py                # Auditoría, particiones por pozo/placa sin fuga, YOLO, LabelMe y pseudo-máscaras
-│   ├── aumentos.py             # Data Augmentation coherente (imagen + máscara con INTER_NEAREST)
-│   ├── linea_base.py           # Línea base clásica (sin deep learning), ajustada solo en validación
-│   ├── modelo_unet.py          # U-Net 2D (3 o 4 niveles, 1 o 2 canales), pérdida BCE + Dice + clDice + ignore-mask
-│   ├── conteo.py               # Histéresis, filtro de forma, modo híbrido y conteo por esqueleto (Rutovitz + poda)
-│   ├── metricas.py             # IoU, Dice/F1, Precisión, Recall y búsqueda de umbral solo en validación
-│   ├── visualizacion.py        # Carpetas ordenadas (01_..07_), paneles comparativos, curvas y HTML interactivo
-│   ├── labelme_ayuda.py        # Exportación de pre-anotaciones a formato LabelMe (.json)
-│   └── registro.py             # Registro histórico automático de experimentos (.md y .csv)
-├── pruebas/
-│   └── test_pipeline.py        # 13 pruebas unitarias automatizadas
+├── Documento final Miotubos.pdf      # Reporte técnico final del proyecto
+├── Miotubos presentacion final.pdf   # Presentación final del proyecto
+├── ejecutar.py                       # Punto de entrada único con subcomandos claros en español
+├── requirements.txt                  # Dependencias del entorno (PyTorch, OpenCV, NumPy, Pillow, Matplotlib)
+├── miotubos/                         # Paquete modular con nombres descriptivos
+│   ├── configuracion.py              # Constantes y parámetros por defecto
+│   ├── utilidades.py                 # Lectura de imágenes/EXIF, semillas y JSON/CSV
+│   ├── preprocesamiento.py           # Filtro Otsu + dilatación (borde de pozo) y canal de contraste local
+│   ├── datos.py                      # Auditoría, particiones por pozo/placa sin fuga, YOLO, LabelMe y pseudo-máscaras
+│   ├── aumentos.py                   # Data Augmentation coherente (imagen + máscara con INTER_NEAREST)
+│   ├── linea_base.py                 # Línea base clásica (sin deep learning), ajustada solo en validación
+│   ├── modelo_unet.py                # U-Net 2D (3 o 4 niveles, 1 o 2 canales), pérdida BCE + Dice + clDice + ignore-mask
+│   ├── conteo.py                     # Histéresis, filtro de forma, modo híbrido y conteo por esqueleto (Rutovitz + poda)
+│   ├── metricas.py                   # IoU, Dice/F1, Precisión, Recall y búsqueda de umbral solo en validación
+│   ├── visualizacion.py              # Carpetas ordenadas (01_..07_), paneles comparativos, curvas y HTML interactivo
+│   ├── labelme_ayuda.py              # Exportación de pre-anotaciones a formato LabelMe (.json)
+│   └── registro.py                   # Registro histórico automático de experimentos (.md y .csv)
 ├── anotaciones_labelme/
-│   └── finales/                # 50 archivos .json revisados en LabelMe (Migue: 25, Ale: 25)
+│   └── finales/                      # 50 archivos .json revisados en LabelMe (Migue: 25, Ale: 25)
 └── experimentos/
-    ├── registro_experimentos.csv       # Tabla histórica comparativa de todas las etapas
-    └── <experimento>/muestras*/        # 5 ejemplos visuales representativos por etapa
+    ├── registro_experimentos.csv     # Tabla histórica comparativa de todas las etapas
+    └── <experimento>/muestras*/      # 5 ejemplos visuales representativos por etapa
 ```
 
-> Las imágenes originales (`vt/`, `subset_10GB*/`), documentos (`docs/`), archivos `.zip`, pesos `.pt` y paneles masivos quedan excluidos en `.gitignore` para mantener el repositorio ligero.
+> Las imágenes originales (`vt/`, `subset_10GB*/`), archivos `.zip`, pesos `.pt` y paneles masivos quedan excluidos en `.gitignore` para mantener el repositorio ligero.
+
+---
+
+## Retroalimentación de los entregables
+
+Dos mejoras clave incorporadas a lo largo del proyecto surgieron directamente de la retroalimentación proporcionada por los profesores en las entregas previas:
+- **Etiquetado manual en LabelMe:** ampliación y corrección manual de 50 imágenes de entrenamiento para reducir el efecto de las anotaciones parciales.
+- **Filtro de Otsu para el borde del pozo:** detección y eliminación automática de la orilla oscura del pozo antes de normalizar el contraste y evaluar el modelo.
 
 ---
 
@@ -103,11 +111,6 @@ unzip -q vt.zip 'vt/*' -d .
   --experimento unet_v2_4niv_cldice_pseudo \
   --entrada ruta/a/tus_imagenes \
   --incluir-baseline
-```
-
-### 5. Pruebas automatizadas (13 pruebas)
-```bash
-.venv/bin/python -m unittest -v pruebas/test_pipeline.py
 ```
 
 ---

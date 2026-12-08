@@ -6,8 +6,7 @@ tmp/
 .DS_Store
 *:Zone.Identifier
 
-# Documentos, reportes y markdowns auxiliares (se quedan solo en local)
-docs/
+# Markdowns auxiliares (se quedan solo en local)
 experimentos/*.md
 
 # Datasets y archivos comprimidos pesados (nunca subir a Git)
